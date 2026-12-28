@@ -84,6 +84,8 @@
 // </e>
 // </e>
 
+// <o> "Trigger Mode" UTIMER instance number <0-12>
+#define BOARD_TRIGGER_MODE_UTIMER_INSTANCE              3
 // <o> "Camera" I2C instance number <0-3>
 #define BOARD_CAMERA_I2C_INSTANCE            1
 
@@ -205,13 +207,13 @@
 //    <1=> UTIMER_COMPARE_B
 #define BOARD_BLUE_LED_UTIMER_COUNTER_TYPE              0
 
-// <o> UTIMER channel red LED instance number <9>
+// <o> UTIMER channel red LED instance number
 #define BOARD_RED_LED_UTIMER_INSTANCE                   9
 
-// <o> UTIMER channel green LED instance number <10>
+// <o> UTIMER channel green LED instance number
 #define BOARD_GREEN_LED_UTIMER_INSTANCE                 10
 
-// <o> UTIMER channel blue LED instance number <8>
+// <o> UTIMER channel blue LED instance number
 #define BOARD_BLUE_LED_UTIMER_INSTANCE                  8
 
 // </h>
@@ -297,10 +299,10 @@
 // <o> "SD_RESET" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_RESET_GPIO_PORT                        14
+#define BOARD_SD_RESET_GPIO_PORT                        13
 // <o> "SD_RESET" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_RESET_GPIO_PIN                         7
+#define BOARD_SD_RESET_GPIO_PIN                         2
 
 // <o> "SD_CARD_DETECT" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
 // GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
@@ -310,97 +312,113 @@
 // <6=> PIN6 <7=> PIN7
 #define BOARD_SD_CARD_DETECT_GPIO_PIN                   3
 
+// <o> "SD_VSEL" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_SD_VSEL_GPIO_PORT                         6
+// <o> "SD_VSEL" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_SD_VSEL_GPIO_PIN                          6
+
 // <o> "SD_CMD_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_CMD_A_GPIO_PORT                        7
+#define BOARD_SD_CMD_GPIO_PORT                          7
 // <o> "SD_CMD_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_CMD_A_GPIO_PIN                         0
+#define BOARD_SD_CMD_GPIO_PIN                           0
 // <o> "SD_CMD_A" GPIO pin alternate function <0-7>
 #define BOARD_SD_CMD_ALTERNATE_FUNCTION                 6
 
 // <o> "SD_CLK_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_CLK_A_GPIO_PORT                        7
+#define BOARD_SD_CLK_GPIO_PORT                          7
 // <o> "SD_CLK_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_CLK_A_GPIO_PIN                         1
+#define BOARD_SD_CLK_GPIO_PIN                           1
 // <o> "SD_CLK_A" GPIO pin alternate function <0-7>
 #define BOARD_SD_CLK_ALTERNATE_FUNCTION                 6
 
 // <o> "SD_D0_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D0_A_GPIO_PORT                         5
+#define BOARD_SD_D0_GPIO_PORT                           5
 // <o> "SD_D0_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D0_A_GPIO_PIN                          0
+#define BOARD_SD_D0_GPIO_PIN                            0
 // <o> "SD_D0_A" GPIO pin alternate function <0-7>
 #define BOARD_SD_D0_ALTERNATE_FUNCTION                  7
 
 // <o> "SD_D1_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D1_A_GPIO_PORT                         5
+#define BOARD_SD_D1_GPIO_PORT                           5
 // <o> "SD_D1_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D1_A_GPIO_PIN                          1
+#define BOARD_SD_D1_GPIO_PIN                            1
 // <o> "SD_D1_A" GPIO pin alternate function <0-7>
 #define BOARD_SD_D1_ALTERNATE_FUNCTION                  7
 
 // <o> "SD_D2_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D2_A_GPIO_PORT                         5
+#define BOARD_SD_D2_GPIO_PORT                           5
 // <o> "SD_D2_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D2_A_GPIO_PIN                          2
+#define BOARD_SD_D2_GPIO_PIN                            2
 // <o> "SD_D2_A" GPIO pin alternate function <0-7>
 #define BOARD_SD_D2_ALTERNATE_FUNCTION                  7
 
 // <o> "SD_D3_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D3_A_GPIO_PORT                         5
+#define BOARD_SD_D3_GPIO_PORT                           5
 // <o> "SD_D3_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D3_A_GPIO_PIN                          3
+#define BOARD_SD_D3_GPIO_PIN                            3
 // <o> "SD_D3_A" GPIO pin alternate function <0-7>
 #define BOARD_SD_D3_ALTERNATE_FUNCTION                  6
 
-// <o> "SD_D4_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <o> "SD_D4_C" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D4_A_GPIO_PORT                         5
-// <o> "SD_D4_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+#define BOARD_SD_D4_GPIO_PORT                           8
+// <o> "SD_D4_C" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D4_A_GPIO_PIN                          4
+#define BOARD_SD_D4_GPIO_PIN                            4
+// <o> "SD_D4_C" GPIO pin alternate function <0-7>
+#define BOARD_SD_D4_ALTERNATE_FUNCTION                  5
 
-// <o> "SD_D5_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <o> "SD_D5_C" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D5_A_GPIO_PORT                         5
-// <o> "SD_D5_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+#define BOARD_SD_D5_GPIO_PORT                           8
+// <o> "SD_D5_C" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D5_A_GPIO_PIN                          5
+#define BOARD_SD_D5_GPIO_PIN                            5
+// <o> "SD_D5_C" GPIO pin alternate function <0-7>
+#define BOARD_SD_D5_ALTERNATE_FUNCTION                  5
 
-// <o> "SD_D6_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <o> "SD_D6_C" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D6_A_GPIO_PORT                         5
-// <o> "SD_D6_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+#define BOARD_SD_D6_GPIO_PORT                           8
+// <o> "SD_D6_C" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D6_A_GPIO_PIN                          6
+#define BOARD_SD_D6_GPIO_PIN                            6
+// <o> "SD_D6_C" GPIO pin alternate function <0-7>
+#define BOARD_SD_D6_ALTERNATE_FUNCTION                  5
 
-// <o> "SD_D7_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <o> "SD_D7_C" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
 // <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
 // <14=> GPIO14 <15=> LPGPIO
-#define BOARD_SD_D7_A_GPIO_PORT                         5
-// <o> "SD_D7_A" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+#define BOARD_SD_D7_GPIO_PORT                           8
+// <o> "SD_D7_C" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
 // PIN6 <7=> PIN7
-#define BOARD_SD_D7_A_GPIO_PIN                          7
+#define BOARD_SD_D7_GPIO_PIN                            7
+// <o> "SD_D7_C" GPIO pin alternate function <0-7>
+#define BOARD_SD_D7_ALTERNATE_FUNCTION                  5
 
 // <o> "LPPDM_TEST" LPPDM data/clock pair number <0=> D0/C0 <1=> D1/C1 <2=> D2/C2 <3=> D3/C3
 #define BOARD_LPPDM_TEST_LPPDM_INPUT                    1
@@ -870,6 +888,26 @@
 // <o> "LPCAM_D0_A" GPIO pin alternate function <0-7>
 #define BOARD_LPCAM_D7_ALTERNATE_FUNCTION               4
 
+// <o> "LPUART_RX_B" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_LPUART_RX_GPIO_PORT                       9
+// <o> "LPUART_RX_B" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5
+// <6=> PIN6 <7=> PIN7
+#define BOARD_LPUART_RX_GPIO_PIN                        1
+// <o> "LPUART_RX_B" GPIO pin alternate function <0-7>
+#define BOARD_LPUART_RX_ALTERNATE_FUNCTION              1
+
+// <o> "LPUART_TX_B" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_LPUART_TX_GPIO_PORT                       9
+// <o> "LPUART_TX_B" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5
+// <6=> PIN6 <7=> PIN7
+#define BOARD_LPUART_TX_GPIO_PIN                        2
+// <o> "LPUART_TX_A" GPIO pin alternate function <0-7>
+#define BOARD_LPUART_TX_ALTERNATE_FUNCTION              1
+
 // <o> "CDC_PCLK_A" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
 // GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
 // GPIO13 <14=> GPIO14 <15=> LPGPIO
@@ -1298,7 +1336,7 @@
 // PIN6 <7=> PIN7
 #define BOARD_LCD_RESET_GPIO_PIN                        6
 
-// <o> "PSRAM" OSPI instance number <0> (Do Not Modify!)
+// <o> "PSRAM" OSPI instance number (Do Not Modify!)
 #define BOARD_PSRAM_OSPI_INSTANCE                       0
 
 // OSPI Flash instance number (Do Not Modify!)
@@ -1358,6 +1396,123 @@
 #define BOARD_DAC_OUTPUT_WS_GPIO_PIN                    4
 // <o> "DAC_OUTPUT_WS" GPIO pin alternate function <0-7>
 #define BOARD_DAC_OUTPUT_WS_ALTERNATE_FUNCTION          1
+
+// <o> "LCD_BL_LED" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_LCD_BL_LED_GPIO_PORT                      6
+// <o> "LCD_BL_LED" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5
+// <6=> PIN6 <7=> PIN7
+#define BOARD_LCD_BL_LED_GPIO_PIN                       1
+
+
+// <o> "QEC0_X_B" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
+// <14=> GPIO14 <15=> LPGPIO
+#define BOARD_QEC0_X_B_GPIO_PORT                        8
+// <o> "QEC0_X_B" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_QEC0_X_B_GPIO_PIN                         4
+
+// <o> "QEC0_Y_B" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
+// <14=> GPIO14 <15=> LPGPIO
+#define BOARD_QEC0_Y_B_GPIO_PORT                        8
+// <o> "QEC0_Y_B" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_QEC0_Y_B_GPIO_PIN                         5
+
+// <o> "QEC0_Z_B" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=> GPIO5
+// <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=> GPIO13
+// <14=> GPIO14 <15=> LPGPIO
+#define BOARD_QEC0_Z_B_GPIO_PORT                        8
+// <o> "QEC0_Z_B" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_QEC0_Z_B_GPIO_PIN                         6
+
+// <o> "QEC_X_GPO" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_QEC_X_GPO_GPIO_PORT                       1
+// <o> "QEC0_X_B" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_QEC_X_GPO_GPIO_PIN                        0
+
+// <o> "QEC_Y_GPO" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_QEC_Y_GPO_GPIO_PORT                       1
+// <o> "QEC_Y_GPO" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_QEC_Y_GPO_GPIO_PIN                        1
+
+// <o> "QEC_Z_GPO" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_QEC_Z_GPO_GPIO_PORT                       1
+// <o> "QEC_Z_GPO" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5 <6=>
+// PIN6 <7=> PIN7
+#define BOARD_QEC_Z_GPO_GPIO_PIN                        2
+
+// <o> "UT_TRIGGER_MODE_GPO0" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=>
+// GPIO4 <5=> GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=>
+// GPIO12 <13=> GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_UT_TRIGGER_MODE_GPO0_GPIO_PORT            3
+// <o> "UT_TRIGGER_MODE_GPO0" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=>
+// PIN5 <6=> PIN6 <7=> PIN7
+#define BOARD_UT_TRIGGER_MODE_GPO0_GPIO_PIN             5
+
+// <o> "UTIMER_GPO1" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_UT_TRIGGER_MODE_GPO1_GPIO_PORT            3
+// <o> "UTIMER_GPO1" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5
+// <6=> PIN6 <7=> PIN7
+#define BOARD_UT_TRIGGER_MODE_GPO1_GPIO_PIN             6
+
+// <o> "UT_CAPTURE_MODE_GPO0" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=>
+// GPIO4 <5=> GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=>
+// GPIO12 <13=> GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_UT_CAPTURE_MODE_GPO0_GPIO_PORT            3
+// <o> "UT_CAPTURE_MODE_GPO0" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=>
+// PIN5 <6=> PIN6 <7=> PIN7
+#define BOARD_UT_CAPTURE_MODE_GPO0_GPIO_PIN             3
+
+// <o> "UT_CAPTURE_MODE_GPO1" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=>
+// GPIO4 <5=> GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=>
+// GPIO12 <13=> GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_UT_CAPTURE_MODE_GPO1_GPIO_PORT            3
+// <o> "UT_CAPTURE_MODE_GPO1" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=>
+// PIN5 <6=> PIN6 <7=> PIN7
+#define BOARD_UT_CAPTURE_MODE_GPO1_GPIO_PIN             4
+
+// <o> "UT_TRIGGER_MODE_T0_GPO" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=>
+// GPIO4 <5=> GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=>
+// GPIO12 <13=> GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_UT_TRIGGER_MODE_T0_GPO_GPIO_PORT          0
+// <o> "UT_TRIGGER_MODE_T0_GPO" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4
+// <5=> PIN5 <6=> PIN6 <7=> PIN7
+#define BOARD_UT_TRIGGER_MODE_T0_GPO_GPIO_PIN           6
+// <o> "UT_TRIGGER_MODE_T0_GPO" GPIO pin alternate function <0-7>
+#define BOARD_UT_TRIGGER_MODE_T0_GPO_ALTERNATE_FUNCTION 5
+
+// <o> "UT_TRIGGER_MODE_T1_GPO" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=>
+// GPIO4 <5=> GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=>
+// GPIO12 <13=> GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_UT_TRIGGER_MODE_T1_GPO_GPIO_PORT          0
+// <o> "UT_TRIGGER_MODE_T1_GPO" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4
+// <5=> PIN5 <6=> PIN6 <7=> PIN7
+#define BOARD_UT_TRIGGER_MODE_T1_GPO_GPIO_PIN           7
+// <o> "UT_TRIGGER_MODE_T1_GPO" GPIO pin alternate function <0-7>
+#define BOARD_UT_TRIGGER_MODE_T1_GPO_ALTERNATE_FUNCTION 5
+
+// <o> "CAMERA_XSLEEP" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4 <5=>
+// GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12 <13=>
+// GPIO13 <14=> GPIO14 <15=> LPGPIO
+#define BOARD_CAMERA_XSLEEP_GPIO_PORT                   6
+// <o> "CAMERA_XSLEEP" GPIO pin number <0=> PIN0 <1=> PIN1 <2=> PIN2 <3=> PIN3 <4=> PIN4 <5=> PIN5
+// <6=> PIN6 <7=> PIN7
+#define BOARD_CAMERA_XSLEEP_GPIO_PIN                    3
 
 // <o> "DAC_OUTPUT_SCLK" GPIO port number <0=> GPIO0 <1=> GPIO1 <2=> GPIO2 <3=> GPIO3 <4=> GPIO4
 // <5=> GPIO5 <6=> GPIO6 <7=> GPIO7 <8=> GPIO8 <9=> GPIO9 <10=> GPIO10 <11=> GPIO11 <12=> GPIO12
