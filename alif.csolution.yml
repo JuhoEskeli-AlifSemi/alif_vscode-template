@@ -116,3 +116,5 @@ solution:
     - project: hello_rtt/hello_rtt.cproject.yml
     - project: lp_camera/lp_camera.cproject.yml
       for-context: +DevKit-E8-HE
+    - project: lp_stop_hp/lp_stop_hp.cproject.yml
+      for-context: +DevKit-E8-HP

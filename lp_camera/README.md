@@ -153,7 +153,8 @@ Status on 2026-12-28:
 | SE start-up time | Measured, see the results |
 | Current consumption | Not measured |
 | Camera capture | Not tested: no camera module available |
-| RTSS-HP and Ethos-U55 | Not covered by this test |
+| RTSS-HP | Repeated STOP and STANDBY work, see [lp_stop_hp](../lp_stop_hp/README.md) |
+| Ethos-U55 | Not covered |
 
 Next steps:
 
@@ -162,6 +163,4 @@ Next steps:
 2. Connect an ARX3A0 module and run the default configuration. Check `stage`, the pixel values, and the
    init and frame times.
 3. Run STANDBY for longer to see whether the 757 ms SE delay comes back.
-4. Extend the test to RTSS-HP: check that the core stays off, and count restarts without a wake interrupt.
-   `PM_HANDLE_SPURIOUS_WAKEUP` must be defined for the whole project. The setting in `RTE_Device.h` has no
-   effect, because `pm.c` does not include that file.
+4. Continue the RTSS-HP test, see [lp_stop_hp](../lp_stop_hp/README.md#status-and-next-steps).
