@@ -10,7 +10,8 @@ The image is loaded to the HE TCM, which is the only memory retained in STOP.
 
 - SE firmware 1.110 or later; 1.113 is the version pack 2.3.0 was built for. The program stops with a
   message on older firmware, because the `memory_blocks` bits have a different meaning there.
-- An ARX3A0 module on the MIPI camera connector.
+- An ARX3A0 module on the MIPI camera connector. Without one, set `LP_CAPTURE_EVERY 0`; otherwise every
+  capture fails at stage 3 (sensor power-up) and the program continues.
 - Only this application in the ATOC.
 
 ## Build and program
@@ -23,14 +24,17 @@ Copy the image and the TCM configuration to the SETOOLS directory, then program 
     cp .alif/M55_HE_tcm_cfg.json <setools>/alif-img.json
     cd <setools>
     ./app-gen-toc -f alif-img.json
-    ./app-write-mram -p
+    ./app-write-mram -p -s
+
+`-s` keeps the serial link at 57600 baud. On the board used for the results below, a write at the default
+fast rate failed and left the SE at 921600 baud, where it no longer answers at 57600. A reset restores it.
 
 Do not use the "Program with Security Toolkit" task for this project: it uses `M55_HE_cfg.json`,
 which runs the image from MRAM.
 
 After a cold start the program stays awake for 10 seconds. Use that window to connect a debugger or
-SETOOLS. If the board no longer answers, power-cycle it and connect within the window, or use hard
-maintenance mode.
+SETOOLS. Once the test runs, the SE is asleep most of the time and SETOOLS usually cannot connect. Press
+reset or power-cycle the board and connect within the window, or use hard maintenance mode.
 
 ## Output
 
@@ -67,8 +71,25 @@ Settings are in `lp_config.h`, except those marked (project), which are in `lp_c
 
 Run the baseline first, then change one setting at a time.
 
+## Results without a camera
+
+DevKit-E8 (AE822FA0E5597LS0, rev A0), SE firmware 1.113.0, pack 2.3.0, debug build, 2026-12-28.
+`LP_CAPTURE_EVERY 0`, 300 wakes at 10 Hz per variant. Times are typical values.
+
+| Variant | Restarts | Without timer irq | Off returned | Missed ticks | tick->main | tick->SE ready | Awake per wake |
+|---|---|---|---|---|---|---|---|
+| STOP | 299 of 299 | 0 | 0 | 0 | 2.8 ms | 59 ms | 57 ms |
+| STOP, SERAM retained | 299 of 299 | 0 | 0 | 0 | 3.9 ms | 6.5 ms | 3.0 ms |
+| STANDBY | 299 of 299 | 0 | 0 | 7 | 1.1 ms | 2.9 ms | 2.2 ms |
+
+- With SERAM retained, every off request was honoured.
+- In STANDBY, one of the first 100 wakes took 757 ms until the SE was ready, which caused the missed
+  ticks. It did not happen again in the next 200 wakes. The cause is not known.
+- After a STOP wake the core runs at 76.8 MHz, after a STANDBY wake at 160 MHz.
+- Not measured: current, camera capture, and the variant without the PLL. The SoC state was not checked
+  independently; the counters only show that the core was powered off.
+
 ## Limits
 
 - A capture does not fit in a 100 ms period. The pack's ARX3A0 driver has about 200 ms of fixed delays
   in its initialisation, and the sensor is initialised again for every capture.
-

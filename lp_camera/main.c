@@ -88,16 +88,11 @@ static uint32_t to_us(uint32_t ticks)
 
 /* ---------------------------------------------------------------- timers -- */
 
+/* One read takes about six 32 kHz ticks, because it waits for the timer's own
+ * clock. Two reads in a row therefore never match, so do not compare them. */
 static uint32_t timer_read(uint8_t channel)
 {
-    uint32_t a, b = lptimer_get_count(LPTIMER, channel);
-
-    /* The counter runs from another clock: accept two equal reads. */
-    do {
-        a = b;
-        b = lptimer_get_count(LPTIMER, channel);
-    } while (a != b);
-    return a;
+    return lptimer_get_count(LPTIMER, channel);
 }
 
 uint32_t lp_now(void)
