@@ -707,12 +707,7 @@
 // <o> Select camera sensor ARX3A0 CSI clock source division [Divisor] <2-511>
 // <i> Defines camera sensor ARX3A0 CSI clock source division
 // <i> Default: 20
-#if defined(LP_CAMERA_PLL) && (LP_CAMERA_PLL == 0)
-/* AXI clock at 76.8 MHz (HFRC): 19.2 MHz sensor clock */
-#define RTE_ARX3A0_CAMERA_SENSOR_CSI_CLK_SCR_DIV         4
-#else
 #define RTE_ARX3A0_CAMERA_SENSOR_CSI_CLK_SCR_DIV         20
-#endif
 
 // <o> RTE_ARX3A0_CAMERA_SENSOR_I2C_INSTANCE
 // <i> Defines camera sensor ARX3A0 i2c instance

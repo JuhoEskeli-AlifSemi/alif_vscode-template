@@ -270,15 +270,10 @@ static void capture(void)
     p.memory_blocks   |= SRAM0_MASK;
     p.ip_clock_gating |= CAMERA_MASK | MIPI_CSI_MASK;
     p.phy_pwr_gating  |= LDO_PHY_MASK | MIPI_PLL_DPHY_MASK | MIPI_TX_DPHY_MASK | MIPI_RX_DPHY_MASK;
-#if LP_CAMERA_PLL
-    /* The system comes out of STOP on the HFRC with the PLL off. */
+    /* The system comes out of STOP on the HFRC with the PLL off. The MIPI D-PHY
+     * needs the 100 MHz clock, so the PLL has to run during a capture. */
     p.run_clk_src  = CLK_SRC_PLL;
     p.cpu_clk_freq = CLOCK_FREQUENCY_160MHZ;
-#else
-    p.run_clk_src     = CLK_SRC_HFRC;
-    p.cpu_clk_freq    = CLOCK_FREQUENCY_76_8_RC_MHZ;
-    p.scaled_clk_freq = SCALED_FREQ_RC_ACTIVE_76_8_MHZ;
-#endif
     run_profile_set(&p);
 
     ret = SERVICES_clocks_enable_clock(se_services_s_handle, CLKEN_CLK_100M, true, &err);
@@ -325,10 +320,9 @@ static void cold_start(uint32_t reset_status, bool keep_log)
 
     ret = SERVICES_get_se_revision(se_services_s_handle, (uint8_t *) lp_log.se_revision, &err);
     se_check("get_se_revision", ret, err);
-    printf("\r\nlp_camera: %s, %u Hz, capture every %u wakes, SERAM %sretained, PLL %s\r\nSE: %s\r\n",
+    printf("\r\nlp_camera: %s, %u Hz, capture every %u wakes, SERAM %sretained\r\nSE: %s\r\n",
            LP_MODE == LP_MODE_STANDBY ? "STANDBY" : "STOP", (unsigned) LP_WAKE_HZ,
-           (unsigned) LP_CAPTURE_EVERY, LP_RETAIN_SERAM ? "" : "not ",
-           LP_CAMERA_PLL ? "on for capture" : "off", lp_log.se_revision);
+           (unsigned) LP_CAPTURE_EVERY, LP_RETAIN_SERAM ? "" : "not ", lp_log.se_revision);
 
     /* With older firmware the memory masks would select other memories. */
     minor = se_minor_version(lp_log.se_revision);

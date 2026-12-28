@@ -8,10 +8,7 @@ project:
         - file: camera.h
         - file: lp_config.h
 
-  # LP_CAMERA_PLL is defined here, not in lp_config.h, because RTE_Device.h
-  # also needs it to select the camera clock divisor.
-  define:
-    - LP_CAMERA_PLL: 1
+  # define:
     # Uncomment to enable the pack's spurious-wakeup handler. The setting in
     # RTE_Device.h has no effect, because pm.c does not include that file.
     # - PM_HANDLE_SPURIOUS_WAKEUP: 1
