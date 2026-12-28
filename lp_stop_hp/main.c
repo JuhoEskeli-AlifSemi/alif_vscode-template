@@ -66,6 +66,8 @@ typedef struct {
     span_t    to_main;       /* timer tick to main() */
     span_t    to_se_ready;   /* main() to profiles accepted by the SE */
     span_t    awake;         /* main() to off request */
+    uint32_t  profile_kept;  /* off profile still set after a restart */
+    uint32_t  profile_lost;  /* off profile changed after a restart */
     uint32_t  restarts;      /* entries used in history[], may exceed it */
     restart_t history[HISTORY];
     char      se_revision[84];
@@ -212,6 +214,8 @@ static void report(void)
     printf("  timer wakes %" PRIu32 ", restarts without timer irq %" PRIu32
            ", off requests returned %" PRIu32 "\r\n",
            l->timer_wakes, l->no_wake_irq, l->off_returned);
+    printf("  off profile after restart: kept %" PRIu32 ", changed %" PRIu32 "\r\n",
+           l->profile_kept, l->profile_lost);
     printf("  min / max:\r\n");
     print_span("off request to main, timer", &l->off_timer);
     print_span("off request to main, no timer irq", &l->off_no_irq);
@@ -248,8 +252,9 @@ static int se_minor_version(const char *banner)
     return -1;
 }
 
-static void profiles_apply(void)
+static void profiles_apply(bool after_restart)
 {
+    off_profile_t before;
     run_profile_t runp = {0};
     off_profile_t offp = {0};
     uint32_t      err  = 0;
@@ -267,6 +272,7 @@ static void profiles_apply(void)
 
     ret = SERVICES_get_off_cfg(se_services_s_handle, &offp, &err);
     se_check("get_off_cfg", ret, err);
+    before = offp;
 
     offp.power_domains = (HP_MODE == HP_MODE_STANDBY) ? PD_SSE700_AON_MASK : PD_VBAT_AON_MASK;
     offp.aon_clk_src   = CLK_SRC_LFXO;
@@ -281,6 +287,13 @@ static void profiles_apply(void)
     offp.ewic_cfg        = EWIC_VBAT_TIMER;
     offp.wakeup_events   = WE_LPTIMER0;
     offp.vtor_address    = SCB->VTOR;
+    if (after_restart) {
+        if (memcmp(&before, &offp, sizeof(offp)) == 0) {
+            hp_log.profile_kept++;
+        } else {
+            hp_log.profile_lost++;
+        }
+    }
     ret = SERVICES_set_off_cfg(se_services_s_handle, &offp, &err);
     se_check("set_off_cfg", ret, err);
 }
@@ -387,17 +400,17 @@ int main(void)
             se_services_port_init();
             /* Needed before the console is used: after a STANDBY wake the core
              * stops at the first UART access if the run profile is not set. */
-            profiles_apply();
+            profiles_apply(true);
             finish();
         }
         se_services_port_init(); /* waits until the SE answers */
-        profiles_apply();
+        profiles_apply(true);
         span_add(&hp_log.to_se_ready, time_now() - now);
         delay_ms(HP_OFF_DELAY_MS);
         span_add(&hp_log.awake, time_now() - now);
     } else {
         cold_start(reset_status, running);
-        profiles_apply();
+        profiles_apply(false);
     }
 
     while (1) {

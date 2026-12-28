@@ -17,7 +17,7 @@ The program runs from MRAM at `0x80200000`. The HP TCM cannot be retained, so ev
 
 Do not remove `MRAM_MASK` from the off profile: the program runs from MRAM.
 
-The counters are kept in the first 256 bytes of the MRAM user region (`0x80400000`). MRAM stays on in the
+The counters are kept in the first 320 bytes of the MRAM user region (`0x80400000`). MRAM stays on in the
 off profile anyway, so the test needs no other retained memory. **Anything stored at that address is
 overwritten.**
 
@@ -59,15 +59,23 @@ DevKit-E8 (AE822FA0E5597LS0, rev A0), SE firmware 1.113.0, pack 2.3.0, debug bui
 | STOP, 1 Hz, spurious-wakeup handler enabled | 30 of 30 | 0 | 0 | 67 ms |
 | STOP, 1 Hz, SERAM retained | 30 of 30 | 0 | 0 | 15 ms |
 | STANDBY, 1 Hz | 30 of 30 | 0 | 0 | 156-167 ms |
+| STANDBY, 1 Hz, SERAM retained | 30 of 30 | 0 | 0 | 159-168 ms |
+| STANDBY, 1 Hz, `stby_clk_src` HFRC | 30 of 30 | 0 | 0 | 158-169 ms |
+| STANDBY, 1 Hz, `PD_SYST_MASK` added to the off profile (IDLE in the pack's demo) | 30 of 30 | 0 | 0 | 2.1 ms |
 
-- Repeated power-off works on the RTSS-HP in STOP and STANDBY when nothing else is running.
+- Repeated power-off works on the RTSS-HP when nothing else is running: up to 600 wakes in STOP, 30 in
+  STANDBY.
 - Retaining SERAM shortens the wake from STOP from 67 ms to 15 ms.
 - After `main()` starts, the SE accepts the profiles within 2.6 ms in STOP, 1.3 ms in STOP with SERAM
   retained, and 2.1 ms in STANDBY.
 - The reset status at a timer wake is `0x10` in STOP and `0` in STANDBY.
-- The wake from STANDBY takes longer than from STOP. The cause is not known.
-- The 10 Hz, 300 ms and handler runs were made before a correction to how the test ends (see the first item
-  under "Findings"). The wake loop did not change.
+- The slow wake from STANDBY comes from powering up the system domain: it drops to 2.1 ms if that domain
+  stays on. Which step takes the time is not known. Retaining SERAM or changing the standby clock does not
+  help. The HFRC and `PD_SYST_MASK` variants are edits in `profiles_apply()`, not settings.
+- The off profile is lost in STOP without SERAM (changed after 660 of 660 restarts), so it must be set after
+  every wake. It was kept in all three STANDBY variants where it was checked (90 of 90 restarts).
+- STANDBY ran for only 30 wakes at a time. On the RTSS-HE, longer STANDBY runs locked up, see
+  [lp_camera](../lp_camera/README.md#results-without-a-camera).
 - Not measured: current. The counters show that the core was powered off, not which state the SoC reached.
 
 ## Findings
@@ -89,5 +97,5 @@ DevKit-E8 (AE822FA0E5597LS0, rev A0), SE firmware 1.113.0, pack 2.3.0, debug bui
 
 ## Status and next steps
 
-1. Find out why the wake from STANDBY takes about 160 ms.
-2. Measure the current on JP2.
+1. Run STANDBY for longer, because of the lock-ups on the RTSS-HE.
+2. Measure the current on JP2, including STANDBY with `PD_SYST_MASK` kept on.

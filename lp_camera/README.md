@@ -98,6 +98,8 @@ kept in retained DTCM (`lp_log`).
 | missed ticks | Timer ticks that passed while the core was awake |
 | tick->main | Timer tick to `main()` |
 | tick->SE ready | Timer tick until the SE has accepted both profiles |
+| off profile after restart | Whether the off profile read back from the SE was still the one set before the power-off |
+| SE slower than 100 ms | Wakes in which the SE needed longer than `LP_SLOW_SE_MS`, with the time split into SE start and profile calls |
 | pixel min/mean/max | Check that the frame is not blank |
 
 If the start-up banner repeats and "unclear resets" stays absent or 0, the TCM was probably not retained and the
@@ -115,6 +117,8 @@ Settings are in `lp_config.h`.
 | SERAM retained | `LP_RETAIN_SERAM 1` | off returned |
 | SE start-up time | defaults | tick->SE ready |
 | STANDBY current | `LP_MODE LP_MODE_STANDBY`, `LP_REPORT_EVERY 0` | JP2 current |
+| No SE calls after a wake | `LP_RETAIN_SERAM 1`, `LP_REUSE_PROFILES 1` | awake, reset status |
+| Test that ends by itself | `LP_STOP_AFTER 300` | The board stays awake afterwards and can be programmed without a reset |
 
 Run the baseline first, then change one setting at a time.
 
@@ -130,8 +134,22 @@ DevKit-E8 (AE822FA0E5597LS0, rev A0), SE firmware 1.113.0, pack 2.3.0, debug bui
 | STANDBY | 299 of 299 | 0 | 0 | 7 | 1.1 ms | 2.9 ms | 2.2 ms |
 
 - With SERAM retained, every off request was honoured.
+- STOP was repeated with the present code: 299 of 299 again, with 2 missed ticks because the longer report
+  no longer fits in a 100 ms period.
+- **STANDBY is not reliable in this test.** Two later runs never printed a report: one with 1000 wakes
+  between reports, and one with 100 wakes between reports and `LP_REUSE_PROFILES 1`. In both, the SE did not
+  answer and J-Link found no core afterwards; the reset button recovered the board after the
+  `LP_REUSE_PROFILES` run. The number of wakes completed is not known, nor whether the cause is in the test,
+  the pack or the SE firmware.
 - In STANDBY, one of the first 100 wakes took 757 ms until the SE was ready, which caused the missed
   ticks. It did not happen again in the next 200 wakes. The cause is not known.
+- The off profile is lost in STOP without SERAM (changed after 299 of 299 restarts), so both profiles must be
+  set after every wake. With SERAM retained it was still set each time it was read (3 of 3).
+- STOP with SERAM retained also works without SE calls after a wake (`LP_REUSE_PROFILES 1`): 299 of 299
+  restarts, and the core is awake for 0.55 ms instead of 3.0 ms. **But after the first report the reset
+  status changed from `0x1` to `0`**, the value seen in STANDBY, and stayed there. The SoC probably no
+  longer reached STOP. When the profiles are set after every wake this does not happen. Setting only the run
+  profile again after a report did not help. Check the current before using this.
 - After a STOP wake the core runs at 76.8 MHz, after a STANDBY wake at 160 MHz.
 - Not measured: current and camera capture. The SoC state was not checked
   independently; the counters only show that the core was powered off.
@@ -149,7 +167,9 @@ Status on 2026-12-28:
 
 | Item | Status |
 |---|---|
-| Repeated STOP, STOP with SERAM retained, STANDBY | Work on hardware, 300 wakes each |
+| Repeated STOP, STOP with SERAM retained | Work on hardware, 300 wakes each |
+| STANDBY | Open: 300 wakes worked once, two later runs locked up |
+| STOP with SERAM retained, no SE calls after a wake | Wakes work, but the SoC may stop reaching STOP |
 | SE start-up time | Measured, see the results |
 | Current consumption | Not measured |
 | Camera capture | Not tested: no camera module available |
@@ -162,5 +182,6 @@ Next steps:
    This also shows whether the SoC reaches STOP.
 2. Connect an ARX3A0 module and run the default configuration. Check `stage`, the pixel values, and the
    init and frame times.
-3. Run STANDBY for longer to see whether the 757 ms SE delay comes back.
+3. Find out why STANDBY locks up, and at which wake. Save the wake number to MRAM before each power-off,
+   because the TCM did not survive the reset. The 757 ms SE delay may be related.
 4. Continue the RTSS-HP test, see [lp_stop_hp](../lp_stop_hp/README.md#status-and-next-steps).

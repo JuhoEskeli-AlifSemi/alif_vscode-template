@@ -48,6 +48,14 @@ typedef struct {
     uint32_t max;
 } span_t;
 
+#define SLOW_WAKES 8U
+
+typedef struct {
+    uint32_t wake;
+    uint32_t init_ticks;     /* until the SE answered the first request */
+    uint32_t profile_ticks;  /* reading and setting the profiles */
+} slow_wake_t;
+
 /* Kept in retained DTCM. The .noinit section is not cleared by startup. */
 typedef struct {
     char         build[sizeof(build_id)];
@@ -63,6 +71,10 @@ typedef struct {
     span_t       to_main;          /* timer tick to main() */
     span_t       to_se_ready;      /* timer tick to profiles accepted by the SE */
     span_t       awake;            /* main() to off request */
+    uint32_t     profile_kept;     /* off profile still set after a restart */
+    uint32_t     profile_lost;     /* off profile changed after a restart */
+    uint32_t     slow_wakes;       /* entries used in slow[], may exceed it */
+    slow_wake_t  slow[SLOW_WAKES];
     uint32_t     captures;
     uint32_t     capture_failures;
     cam_result_t capture;          /* last capture */
@@ -169,6 +181,13 @@ static void report(void)
            to_us(l->to_se_ready.last), to_us(l->to_se_ready.max),
            to_us(l->awake.last), to_us(l->awake.max),
            to_us(l->off_span.last), to_us(l->off_span.max));
+    printf("  off profile after restart: kept %" PRIu32 ", changed %" PRIu32
+           "; SE slower than %u ms: %" PRIu32 " wakes\r\n",
+           l->profile_kept, l->profile_lost, (unsigned) LP_SLOW_SE_MS, l->slow_wakes);
+    for (uint32_t i = 0; i < l->slow_wakes && i < SLOW_WAKES; i++) {
+        printf("    wake %" PRIu32 ": SE start %" PRIu32 " us, profiles %" PRIu32 " us\r\n",
+               l->slow[i].wake, to_us(l->slow[i].init_ticks), to_us(l->slow[i].profile_ticks));
+    }
     printf("  core %" PRIu32 " Hz; captures %" PRIu32 " ok, %" PRIu32 " failed", SystemCoreClock,
            l->captures, l->capture_failures);
     if (l->captures + l->capture_failures) {
@@ -223,9 +242,10 @@ static int se_minor_version(const char *banner)
     return -1;
 }
 
-static void profiles_apply(void)
+static void profiles_apply(bool after_restart)
 {
     off_profile_t offp = {0};
+    off_profile_t before;
     uint32_t      err  = 0;
     uint32_t      ret;
 
@@ -241,6 +261,7 @@ static void profiles_apply(void)
 
     ret = SERVICES_get_off_cfg(se_services_s_handle, &offp, &err);
     se_check("get_off_cfg", ret, err);
+    before = offp;
 
     offp.power_domains = (LP_MODE == LP_MODE_STANDBY) ? PD_SSE700_AON_MASK : PD_VBAT_AON_MASK;
     offp.aon_clk_src   = CLK_SRC_LFXO;
@@ -254,6 +275,13 @@ static void profiles_apply(void)
     offp.ewic_cfg        = EWIC_VBAT_TIMER;
     offp.wakeup_events   = WE_LPTIMER0;
     offp.vtor_address    = SCB->VTOR;
+    if (after_restart) {
+        if (memcmp(&before, &offp, sizeof(offp)) == 0) {
+            lp_log.profile_kept++;
+        } else {
+            lp_log.profile_lost++;
+        }
+    }
 
     ret = SERVICES_set_off_cfg(se_services_s_handle, &offp, &err);
     se_check("set_off_cfg", ret, err);
@@ -366,6 +394,26 @@ static void power_off(uint32_t awake_since)
     __enable_irq();
 }
 
+/* True in every Nth wake; never if N is 0. */
+static bool due(uint32_t every)
+{
+    return every != 0U && (lp_log.wakes % every) == 0U;
+}
+
+static void slow_wake_check(uint32_t init_ticks, uint32_t profile_ticks)
+{
+    if (init_ticks + profile_ticks <= (LP_SLOW_SE_MS * TICK_HZ) / 1000U) {
+        return;
+    }
+    if (lp_log.slow_wakes < SLOW_WAKES) {
+        slow_wake_t *s   = &lp_log.slow[lp_log.slow_wakes];
+        s->wake          = lp_log.wakes;
+        s->init_ticks    = init_ticks;
+        s->profile_ticks = profile_ticks;
+    }
+    lp_log.slow_wakes++;
+}
+
 int main(void)
 {
     uint32_t reset_status = pm_get_subsystem_reset_status();
@@ -388,6 +436,8 @@ int main(void)
 
     while (1) {
         uint32_t awake_since = lp_now();
+        uint32_t se_started;
+        bool     report_due, capture_due, stop_due;
 
         if (!first) {
             span_add(&lp_log.off_span, awake_since - lp_log.off_time);
@@ -395,32 +445,44 @@ int main(void)
         }
         lp_log.wakes++;
 
-        if (restarted) {
-            se_services_port_init(); /* waits until the SE answers */
-            restarted = false;
-        }
-        profiles_apply();
-        if (!first) {
-            /* since_tick() wraps if this takes longer than a period */
-            span_add(&lp_log.to_se_ready, lp_log.to_main.last + (lp_now() - awake_since));
-        }
-        first = false;
+        capture_due = due(LP_CAPTURE_EVERY);
+        report_due  = due(LP_REPORT_EVERY);
+        stop_due    = due(LP_STOP_AFTER);
 
-#if LP_CAPTURE_EVERY
-        if ((lp_log.wakes % LP_CAPTURE_EVERY) == 0U) {
+        if (first || !LP_REUSE_PROFILES || capture_due || report_due || stop_due) {
+            if (restarted) {
+                se_services_port_init(); /* waits until the SE answers */
+            }
+            se_started = lp_now();
+            profiles_apply(restarted);
+            if (!first) {
+                uint32_t ready = lp_now();
+                /* since_tick() wraps if this takes longer than a period */
+                span_add(&lp_log.to_se_ready, lp_log.to_main.last + (ready - awake_since));
+                slow_wake_check(se_started - awake_since, ready - se_started);
+            }
+        }
+        restarted = false;
+        first     = false;
+
+        if (capture_due) {
             capture();
         }
-#endif
-#if LP_REPORT_EVERY
-        if ((lp_log.wakes % LP_REPORT_EVERY) == 0U) {
+        if (report_due || stop_due) {
             hfosc_enable(true);
             clocks_refresh();
             console_open();
             report();
+            if (stop_due) {
+                printf("END. Staying awake.\r\n");
+                memset(lp_log.build, 0, sizeof(lp_log.build)); /* a reset starts a new test */
+                while (1) {
+                    __NOP();
+                }
+            }
             sys_busy_loop_us(10000); /* let the UART drain */
             hfosc_enable(false);
         }
-#endif
         power_off(awake_since);
     }
 }
