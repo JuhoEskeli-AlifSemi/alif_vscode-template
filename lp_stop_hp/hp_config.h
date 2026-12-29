@@ -45,7 +45,8 @@
 #endif
 
 /* Oldest SE firmware (1.<minor>) accepted. The memory_blocks bit layout for
- * this device changed in pack 2.2.0, which was released with SE firmware 110. */
+ * this device changed in pack 2.1.0 (SE firmware 109). 110 is the oldest version
+ * accepted here because 109 has not been tried. */
 #ifndef HP_MIN_SE_MINOR
 #define HP_MIN_SE_MINOR 110
 #endif

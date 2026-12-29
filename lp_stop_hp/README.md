@@ -86,9 +86,9 @@ DevKit-E8 (AE822FA0E5597LS0, rev A0), SE firmware 1.113.0, pack 2.3.0, debug bui
 - **`PM_HANDLE_SPURIOUS_WAKEUP` in `RTE_Device.h` has no effect**, because `pm.c` does not include that
   file. The default build contains only the empty handler. To enable the real one, define the macro for the
   project, see `lp_stop_hp.cproject.yml`. The results above show that it was not needed here.
-- **The `memory_blocks` bits for the E8 changed in pack 2.2.0** (SE firmware 1.110). For example,
-  `MRAM_MASK` moved from bit 18 to bit 15, and bit 18 now selects SERAM. The pack and the SE firmware must
-  therefore match.
+- **The `memory_blocks` bits for the E8 changed in pack 2.1.0** (SE firmware 1.109). For example,
+  `MRAM_MASK` moved from bit 18 to bit 15, and bit 18 now selects the first SERAM block. The bit numbers in the
+  comments of that header were corrected only in pack 2.2.0. The pack and the SE firmware must match.
 - **With the bits of pack 2.0.4 on SE firmware 1.113.0, the board became unreachable.** Off memory was bit 18,
   run memory bits 5, 6 and 18, so MRAM was not kept on. The program requested power-off once and never
   reached a second request: the counters in MRAM, read right after the reset, still showed 0 wakes. They
