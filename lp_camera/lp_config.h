@@ -60,8 +60,8 @@
 #endif
 
 /* Oldest SE firmware (1.<minor>) accepted. The memory_blocks bit layout for
- * this device changed in pack 2.1.0 (SE firmware 109). 110 is the oldest version
- * accepted here because 109 has not been tried. */
+ * this device changed in pack 2.1.0 (SE services library for firmware 108). 110
+ * is the oldest version accepted here because older ones have not been tried. */
 #ifndef LP_MIN_SE_MINOR
 #define LP_MIN_SE_MINOR 110
 #endif

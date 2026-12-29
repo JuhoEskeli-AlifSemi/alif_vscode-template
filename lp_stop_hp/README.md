@@ -4,9 +4,9 @@ Repeated power-off test for the RTSS-HP on the DevKit-E8 (bare metal, Ensemble p
 LPTIMER0 is the only wake source. The test checks that the core stays off until the timer wakes it, and
 counts every restart that the timer did not cause. No camera, SRAM0/1, NPU or second core is used.
 
-The program runs from MRAM at `0x80200000`. According to the pack's `demo_pm.c`, the HP TCM cannot be
-retained; this was not tested. Variables are therefore initialised again at every wake, and the test keeps its
-counters in MRAM. The core starts from reset after every power-off, with or without retained memory.
+The program runs from MRAM at `0x80200000`. The HP TCM cannot be retained while the core is off
+(see the pack's `demo_pm.c`), so variables are initialised again at every wake and the test keeps its counters
+in MRAM. The core starts from reset after every power-off, with or without retained memory.
 
 ## Profiles
 
@@ -88,9 +88,11 @@ DevKit-E8 (AE822FA0E5597LS0, rev A0), SE firmware 1.113.0, pack 2.3.0, debug bui
 - **`PM_HANDLE_SPURIOUS_WAKEUP` in `RTE_Device.h` has no effect**, because `pm.c` does not include that
   file. The default build contains only the empty handler. To enable the real one, define the macro for the
   project, see `lp_stop_hp.cproject.yml`. The results above show that it was not needed here.
-- **The `memory_blocks` bits for the E8 changed in pack 2.1.0** (SE firmware 1.109). For example,
-  `MRAM_MASK` moved from bit 18 to bit 15, and bit 18 now selects the first SERAM block. The bit numbers in the
-  comments of that header were corrected only in pack 2.2.0. The pack and the SE firmware must match.
+- **The `memory_blocks` bits for the E8 changed in pack 2.1.0.** The change came with the SE services library
+  for firmware 1.108, so pack 2.0.4 and older most likely give the wrong bits on 1.108 and 1.109 too; only
+  1.113.0 was tested here. For example, `MRAM_MASK` moved from bit 18 to bit 15, and bit 18
+  now selects the first SERAM block. The bit numbers in the comments of that header were corrected only in
+  pack 2.2.0. The pack and the SE firmware must match.
 - **With the bits of pack 2.0.4 on SE firmware 1.113.0, the board became unreachable.** Off memory was bit 18,
   run memory bits 5, 6 and 18, so MRAM was not kept on. The program requested power-off once and never
   reached a second request: the counters in MRAM, read right after the reset, still showed 0 wakes. They
