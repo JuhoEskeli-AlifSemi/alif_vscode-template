@@ -4,7 +4,9 @@ Repeated power-off test for the RTSS-HP on the DevKit-E8 (bare metal, Ensemble p
 LPTIMER0 is the only wake source. The test checks that the core stays off until the timer wakes it, and
 counts every restart that the timer did not cause. No camera, SRAM0/1, NPU or second core is used.
 
-The program runs from MRAM at `0x80200000`. The HP TCM cannot be retained, so every wake is a full restart.
+The program runs from MRAM at `0x80200000`. According to the pack's `demo_pm.c`, the HP TCM cannot be
+retained; this was not tested. Variables are therefore initialised again at every wake, and the test keeps its
+counters in MRAM. The core starts from reset after every power-off, with or without retained memory.
 
 ## Profiles
 
